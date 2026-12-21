@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduPulse AI — Smart Student Management Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Mobile Sidebar Overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">EduPulse</span>
+          <span class="brand-tag">Smart Campus</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="dashboard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="students">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Students Directory</span>
+        </button>
+        <button class="nav-item" data-view="subjects">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>
+          <span>Subjects &amp; Faculty</span>
+        </button>
+        <button class="nav-item" data-view="fees">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Fees &amp; Billing</span>
+          <span class="badge-pill amber" id="navFeeDueCount">0</span>
+        </button>
+        <button class="nav-item" data-view="attendance">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+          <span>Smart Attendance</span>
+        </button>
+        <button class="nav-item" data-view="insights">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          <span>AI Risk Insights</span>
+          <span class="badge-pill" id="navRiskCount">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="smart-tip">
+          <div class="tip-header">
+            <span class="pulse-dot"></span>
+            <strong>System Sync Active</strong>
+          </div>
+          <p>Auto-saving locally. Predictive alerts enabled for &lt;75% attendance &amp; pending fees.</p>
+        </div>
+        <button class="btn-ghost-sm" id="resetDataBtn">Reset Demo Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="mobileMenuBtn" aria-label="Open menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="globalSearch" placeholder="Search students, subjects, teachers, or roll no..." />
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Mode">
+            <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button class="btn btn-secondary" id="exportCsvBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export CSV</span>
+          </button>
+          <button class="btn btn-primary" id="openAddModalBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add Student</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content">
+        <!-- VIEW 1: DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="page-header">
+            <div>
+              <h1>Academic Overview</h1>
+              <p class="subtitle">Real-time student performance, subjects, fee collection &amp; AI risk tracking</p>
+            </div>
+            <div class="date-chip" id="currentDateChip"></div>
+          </div>
+
+          <!-- KPI Grid -->
+          <div class="kpi-grid">
+            <div class="kpi-card stagger-1">
+              <div class="kpi-icon indigo">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div class="kpi-info">
+                <span class="kpi-label">Total Enrolled</span>
+                <h2 class="kpi-value" id="kpiTotal">0</h2>
+                <span class="kpi-trend positive">Active Academic Year 2026</span>
+              </div>
+            </div>
+
+            <div class="kpi-card stagger-2">
+              <div class="kpi-icon emerald">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <div class="kpi-info">
+                <span class="kpi-label">Avg. Attendance</span>
+                <h2 class="kpi-value" id="kpiAttendance">0%</h2>
+                <span class="kpi-trend positive">Target: 85%+</span>
+              </div>
+            </div>
+
+            <div class="kpi-card stagger-3">
+              <div class="kpi-icon amber">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </div>
+              <div class="kpi-info">
+                <span class="kpi-label">Fees Collected</span>
+                <h2 class="kpi-value" id="kpiFeesCollected">₹0</h2>
+                <span class="kpi-trend" id="kpiFeesTrend">0% of Annual Target</span>
+              </div>
+            </div>
+
+            <div class="kpi-card stagger-4">
+              <div class="kpi-icon rose">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="kpi-info">
+                <span class="kpi-label">At-Risk Alerts</span>
+                <h2 class="kpi-value" id="kpiAtRisk">0</h2>
+                <span class="kpi-trend negative" id="kpiGpaSub">Avg CGPA: 0.0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Analytics Row -->
+          <div class="dashboard-grid">
+            <div class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h3>Department Performance Breakdown</h3>
+                  <p class="card-sub">Average CGPA &amp; Attendance across active streams</p>
+                </div>
+              </div>
+              <div class="dept-bars" id="deptChartContainer"></div>
+            </div>
+
+            <div class="card ai-card">
+              <div class="card-header">
+                <div class="ai-badge">
+                  <span class="sparkle">✦</span> Smart Early-Warning
+                </div>
+              </div>
+              <div id="dashboardAlertsList" class="alerts-stack"></div>
+              <button class="btn-link" onclick="switchView('insights')">View Full Risk Analysis →</button>
+            </div>
+          </div>
+
+          <!-- Recent / Top Students Preview -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Student Roster Snapshot</h3>
+                <p class="card-sub">Click any student row to inspect their subjects, teachers, fees &amp; 360° profile</p>
+              </div>
+              <button class="btn-link" onclick="switchView('students')">Open Full Directory →</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Department &amp; Sem</th>
+                    <th>Attendance</th>
+                    <th>CGPA</th>
+                    <th>Fee Status</th>
+                    <th>Academic Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: STUDENTS DIRECTORY -->
+        <section class="view" id="view-students">
+          <div class="page-header">
+            <div>
+              <h1>Students Directory</h1>
+              <p class="subtitle">Manage enrollments, update academic &amp; fee records, and filter by status</p>
+            </div>
+          </div>
+
+          <div class="card filter-bar">
+            <div class="filter-group">
+              <select id="filterDept" class="input-select">
+                <option value="all">All Departments</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Data Science & AI">Data Science &amp; AI</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Business Analytics">Business Analytics</option>
+              </select>
+              <select id="filterStatus" class="input-select">
+                <option value="all">All Statuses</option>
+                <option value="Honor Roll">Honor Roll</option>
+                <option value="Active">Active</option>
+                <option value="At-Risk">At-Risk</option>
+              </select>
+              <select id="sortBy" class="input-select">
+                <option value="name">Sort: Name (A–Z)</option>
+                <option value="gpa-desc">Sort: Highest CGPA</option>
+                <option value="att-asc">Sort: Lowest Attendance</option>
+              </select>
+            </div>
+            <span class="result-count" id="directoryCount">0 students</span>
+          </div>
+
+          <div class="card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Roll No</th>
+                    <th>Dept, Year &amp; Sem</th>
+                    <th>Attendance</th>
+                    <th>CGPA</th>
+                    <th>Fee Status</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: SUBJECTS & FACULTY -->
+        <section class="view" id="view-subjects">
+          <div class="page-header">
+            <div>
+              <h1>Subjects &amp; Faculty Directory</h1>
+              <p class="subtitle">Curriculum subjects, credit hours, and assigned course teachers per department</p>
+            </div>
+            <button class="btn btn-primary" id="openSubjectModalBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Add Subject &amp; Teacher</span>
+            </button>
+          </div>
+
+          <div class="card filter-bar">
+            <div class="filter-group">
+              <select id="subjectDeptFilter" class="input-select">
+                <option value="all">All Departments</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Data Science & AI">Data Science &amp; AI</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Business Analytics">Business Analytics</option>
+              </select>
+              <select id="subjectSemFilter" class="input-select">
+                <option value="all">All Semesters</option>
+                <option value="Sem 1">Sem 1 (1st Year)</option>
+                <option value="Sem 2">Sem 2 (1st Year)</option>
+                <option value="Sem 3">Sem 3 (2nd Year)</option>
+                <option value="Sem 4">Sem 4 (2nd Year)</option>
+                <option value="Sem 5">Sem 5 (3rd Year)</option>
+                <option value="Sem 6">Sem 6 (3rd Year)</option>
+                <option value="Sem 7">Sem 7 (4th Year)</option>
+                <option value="Sem 8">Sem 8 (4th Year)</option>
+              </select>
+            </div>
+            <span class="result-count" id="subjectsCount">0 subjects</span>
+          </div>
+
+          <div class="subjects-grid" id="subjectsGrid"></div>
+        </section>
+
+        <!-- VIEW 4: FEES & BILLING -->
+        <section class="view" id="view-fees">
+          <div class="page-header">
+            <div>
+              <h1>Semester &amp; Annual Fees</h1>
+              <p class="subtitle">Track semester tuition, full academic year fees, payments, and pending dues</p>
+            </div>
+            <div class="filter-group">
+              <select id="feeStatusFilter" class="input-select">
+                <option value="all">All Fee Statuses</option>
+                <option value="Paid">Fully Paid</option>
+                <option value="Partial">Partial Paid</option>
+                <option value="Due">Payment Due</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Fee Summary Strip -->
+          <div class="fee-summary-grid" id="feeSummaryGrid"></div>
+
+          <div class="card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Year &amp; Semester</th>
+                    <th>Semester Fee</th>
+                    <th>Annual (Year) Fee</th>
+                    <th>Amount Paid</th>
+                    <th>Balance Due</th>
+                    <th>Fee Status</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="feesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SMART ATTENDANCE -->
+        <section class="view" id="view-attendance">
+          <div class="page-header">
+            <div>
+              <h1>Smart Daily Attendance</h1>
+              <p class="subtitle">Mark live status to automatically recalculate risk &amp; attendance metrics</p>
+            </div>
+            <button class="btn btn-primary" id="markAllPresentBtn">Mark All Present Today</button>
+          </div>
+
+          <div class="attendance-grid" id="attendanceGrid"></div>
+        </section>
+
+        <!-- VIEW 6: AI RISK INSIGHTS -->
+        <section class="view" id="view-insights">
+          <div class="page-header">
+            <div>
+              <h1>AI Risk &amp; Retention Insights</h1>
+              <p class="subtitle">Automated early-warning system flagging low attendance (&lt;75%) or declining CGPA (&lt;6.5)</p>
+            </div>
+          </div>
+          <div class="insights-grid" id="insightsGrid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Student Modal -->
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="modalTitle">Enroll New Student</h2>
+        <button class="icon-btn" id="closeModalBtn">&times;</button>
+      </div>
+      <form id="studentForm" class="modal-form">
+        <input type="hidden" id="studentId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fName">Full Name *</label>
+            <input type="text" id="fName" required placeholder="e.g., Aarav Sharma" />
+          </div>
+          <div class="form-group">
+            <label for="fRoll">Roll Number *</label>
+            <input type="text" id="fRoll" required placeholder="e.g., CS2026-014" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fEmail">Campus Email *</label>
+            <input type="email" id="fEmail" required placeholder="aarav@edupulse.edu" />
+          </div>
+          <div class="form-group">
+            <label for="fPhone">Parent / Contact No.</label>
+            <input type="tel" id="fPhone" placeholder="+91 98765 43210" />
+          </div>
+        </div>
+        <div class="form-row three-col">
+          <div class="form-group">
+            <label for="fDept">Department *</label>
+            <select id="fDept" required>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Data Science & AI">Data Science &amp; AI</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Mechanical">Mechanical</option>
+              <option value="Business Analytics">Business Analytics</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fYear">Academic Year *</label>
+            <select id="fYear" required>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fSemester">Semester *</label>
+            <select id="fSemester" required>
+              <option value="Sem 1">Sem 1</option>
+              <option value="Sem 2">Sem 2</option>
+              <option value="Sem 3">Sem 3</option>
+              <option value="Sem 4">Sem 4</option>
+              <option value="Sem 5">Sem 5</option>
+              <option value="Sem 6">Sem 6</option>
+              <option value="Sem 7">Sem 7</option>
+              <option value="Sem 8">Sem 8</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fGpa">Current CGPA (0 - 10) *</label>
+            <input type="number" id="fGpa" step="0.1" min="0" max="10" required placeholder="8.5" />
+          </div>
+          <div class="form-group">
+            <label for="fAttendance">Attendance (%) *</label>
+            <input type="number" id="fAttendance" min="0" max="100" required placeholder="90" />
+          </div>
+        </div>
+
+        <div class="form-section-label">Fee Structure (INR ₹)</div>
+        <div class="form-row three-col">
+          <div class="form-group">
+            <label for="fSemFee">Semester Fee (₹) *</label>
+            <input type="number" id="fSemFee" min="0" required placeholder="65000" />
+          </div>
+          <div class="form-group">
+            <label for="fYearFee">Annual / Year Fee (₹) *</label>
+            <input type="number" id="fYearFee" min="0" required placeholder="130000" />
+          </div>
+          <div class="form-group">
+            <label for="fFeePaid">Fee Paid So Far (₹) *</label>
+            <input type="number" id="fFeePaid" min="0" required placeholder="65000" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Student Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Subject & Teacher Modal -->
+  <div class="modal-backdrop" id="subjectModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Add Subject &amp; Assigned Teacher</h2>
+        <button class="icon-btn" id="closeSubjectModalBtn">&times;</button>
+      </div>
+      <form id="subjectForm" class="modal-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="subCode">Subject Code *</label>
+            <input type="text" id="subCode" required placeholder="e.g., CS501" />
+          </div>
+          <div class="form-group">
+            <label for="subCredits">Credits *</label>
+            <input type="number" id="subCredits" min="1" max="6" required value="4" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="subName">Subject Name *</label>
+          <input type="text" id="subName" required placeholder="e.g., Operating Systems" />
+        </div>
+        <div class="form-group">
+          <label for="subTeacher">Teacher / Professor Name *</label>
+          <input type="text" id="subTeacher" required placeholder="e.g., Dr. Vikram Rao" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="subDept">Department *</label>
+            <select id="subDept" required>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Data Science & AI">Data Science &amp; AI</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Mechanical">Mechanical</option>
+              <option value="Business Analytics">Business Analytics</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="subSem">Semester *</label>
+            <select id="subSem" required>
+              <option value="Sem 1">Sem 1</option>
+              <option value="Sem 2">Sem 2</option>
+              <option value="Sem 3">Sem 3</option>
+              <option value="Sem 4">Sem 4</option>
+              <option value="Sem 5">Sem 5</option>
+              <option value="Sem 6">Sem 6</option>
+              <option value="Sem 7">Sem 7</option>
+              <option value="Sem 8">Sem 8</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelSubjectModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 360° Student Profile Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="profileDrawerBackdrop">
+    <aside class="profile-drawer" id="profileDrawer">
+      <div class="drawer-header">
+        <h3>Student 360° Profile</h3>
+        <button class="icon-btn" id="closeDrawerBtn">&times;</button>
+      </div>
+      <div class="drawer-body" id="drawerContent"></div>
+    </aside>
+  </div>
+
+  <!-- Toast Notifications Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
